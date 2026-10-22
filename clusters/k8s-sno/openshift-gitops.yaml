@@ -1,4 +1,5 @@
-# openshift-gitops.git is a public repo — no Argo CD repository credential needed.
+# Argo CD reads this repo with the repo-creds secret in
+# clusters/k8s-sno/app-of-apps/ (ADR-0018).
 # preserveResourcesOnDeletion + prune/selfHeal false: Argo CD must not
 # delete the ArgoCD CR or operator resources if this Application is removed.
 spec:
