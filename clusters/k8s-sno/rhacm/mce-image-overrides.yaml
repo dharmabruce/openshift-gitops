@@ -1,0 +1,16 @@
+# MCE half of the x86-64-v2 kube-rbac-proxy pin — see acm-image-overrides.yaml.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: isa-v2-image-overrides
+  namespace: multicluster-engine
+data:
+  overrides.json: |
+    [
+      {
+        "image-name": "kube-rbac-proxy-mce-rhel9",
+        "image-remote": "registry.redhat.io/multicluster-engine",
+        "image-digest": "sha256:0bf4b027dc21ef03e7028851a852d65f0c7f21acba16efe4554497379b8a95c9",
+        "image-key": "kube_rbac_proxy_mce"
+      }
+    ]

@@ -1,0 +1,16 @@
+# Sparse registry operator config: only the storage-related fields are
+# declared; server-side apply leaves operator-owned fields alone.
+# RWO PVC => single replica with Recreate rollout.
+apiVersion: imageregistry.operator.openshift.io/v1
+kind: Config
+metadata:
+  name: cluster
+  annotations:
+    argocd.argoproj.io/sync-options: ServerSideApply=true
+spec:
+  managementState: Managed
+  replicas: 1
+  rolloutStrategy: Recreate
+  storage:
+    pvc:
+      claim: image-registry-storage

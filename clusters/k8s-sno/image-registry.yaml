@@ -1,0 +1,4 @@
+# Internal registry on a PVC (sources/image-registry). Org defaults apply.
+# Before 2026-12-03 the registry used emptyDir, and the 4.21 upgrade wiped
+# every Binary-build image (heron, engine-store, tlshd, frame-web).
+{}

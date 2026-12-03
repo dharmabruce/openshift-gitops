@@ -1,0 +1,26 @@
+# k8s-sno runs on a Dell R820 whose Xeon E5-4600 CPUs top out at the
+# x86-64-v2 ISA level. ACM 2.16.7 / MCE 2.11.8 ship kube-rbac-proxy builds
+# whose ELF marks require x86-64-v3, so every pod with that sidecar
+# (insights-metrics, search-v2-operator, hypershift-addon-agent) crash-loops
+# with "CPU ISA level is lower than required" and the MCH upgrade stalls.
+#
+# Pin those sidecars to the previous (ACM 2.16.6 / MCE 2.11.7-era) digests,
+# verified x86-64-v2 compatible, via the operators' supported image-override
+# ConfigMaps. Remove once the hardware is replaced (see hardware-refresh notes)
+# or upstream ships v2-compatible builds again — and re-verify on every
+# ACM/MCE z-stream, since an override pins the image across upgrades.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: isa-v2-image-overrides
+  namespace: open-cluster-management
+data:
+  overrides.json: |
+    [
+      {
+        "image-name": "kube-rbac-proxy-rhel9",
+        "image-remote": "registry.redhat.io/rhacm2",
+        "image-digest": "sha256:49186c21815bd2bbba75169c22be64d6820d6751d79513822fe2ef989d2a6618",
+        "image-key": "kube_rbac_proxy"
+      }
+    ]

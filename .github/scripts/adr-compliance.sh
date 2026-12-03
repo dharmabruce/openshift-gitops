@@ -171,7 +171,7 @@ for k in doc.keys():
 
     while IFS= read -r key; do
       [[ -z "$key" ]] && continue
-      if ! echo "$allowed_keys" | grep -qw "$key"; then
+      if ! grep -qw -- "$key" <<<"$allowed_keys"; then
         fail "$rel: unexpected top-level key '$key' (allowed: $allowed_keys)"
         ((violations++)) || true
       fi
@@ -221,7 +221,7 @@ check_sources_structure() {
 
     [[ -f "$app_dir/kustomization.yaml" ]] && has_kustomization=true
     [[ -f "$app_dir/Chart.yaml" ]]         && has_chart=true
-    find "$app_dir" -maxdepth 1 -name "*.yaml" ! -name "kustomization.yaml" | grep -q . && has_yaml=true
+    [[ -n "$(find "$app_dir" -maxdepth 1 -name "*.yaml" ! -name "kustomization.yaml" -print -quit)" ]] && has_yaml=true
 
     if ! $has_kustomization && ! $has_chart && ! $has_yaml; then
       fail "sources/$app_name: no kustomization.yaml, Chart.yaml, or *.yaml manifests found"

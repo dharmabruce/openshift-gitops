@@ -1,0 +1,15 @@
+# Persistent storage for the internal image registry. Never pruned or
+# deleted by Argo CD: it holds the only copy of Binary-build images.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: image-registry-storage
+  namespace: openshift-image-registry
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 50Gi
