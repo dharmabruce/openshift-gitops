@@ -1,8 +1,25 @@
-# Per-cluster overlay (ADR-0012): org-default rhacm source plus the
-# cluster-specific Search dbStorage deviation (lvms-vg1 only exists here).
+# Per-cluster overlay (ADR-0012): org-default rhacm source plus k8s-sno
+# deviations:
+#   - search.yaml: Search dbStorage on lvms-vg1 (only exists here)
+#   - acm-image-overrides.yaml, mce-image-overrides.yaml,
+#     multiclusterengine.yaml + the MCH patch below: kube-rbac-proxy pinned
+#     to x86-64-v2 builds (the R820 CPU cannot run the x86-64-v3 images
+#     ACM 2.16.7 / MCE 2.11.8 ship)
 # No namespace transformer — sources/rhacm mixes cluster-scoped resources
 # (Provisioning, AgentServiceConfig) with namespaced ones that already carry
 # explicit namespaces.
 resources:
   - search.yaml
+  - acm-image-overrides.yaml
+  - mce-image-overrides.yaml
+  - multiclusterengine.yaml
   - ../../../sources/rhacm
+patches:
+  - target:
+      kind: MultiClusterHub
+      name: multiclusterhub
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          installer.open-cluster-management.io/image-overrides-configmap: isa-v2-image-overrides

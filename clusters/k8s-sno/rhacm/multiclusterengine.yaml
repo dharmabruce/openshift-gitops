@@ -1,0 +1,9 @@
+# Sparse MCE CR (created and owned by the MCH operator): Argo CD server-side
+# applies only this annotation, same pattern as search.yaml.
+apiVersion: multicluster.openshift.io/v1
+kind: MultiClusterEngine
+metadata:
+  name: multiclusterengine
+  annotations:
+    argocd.argoproj.io/sync-options: ServerSideApply=true,SkipDryRunOnMissingResource=true
+    installer.multicluster.openshift.io/image-overrides-configmap: isa-v2-image-overrides
