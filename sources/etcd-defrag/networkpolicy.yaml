@@ -1,0 +1,27 @@
+# OCP 4.22 adds `default-deny` (Ingress+Egress, all pods) and `allow-all-egress`
+# (only for the platform's own guard/installer/pruner/backup jobs) to
+# openshift-etcd. The defrag pod is on the pod network and matches neither
+# allow rule, so after the 4.22 upgrade every API call timed out and the job
+# failed (KubeJobFailed, etcdDatabaseHighFragmentationRatio).
+#
+# This adds one egress allow scoped to the defrag pod only. Policies are
+# additive, so the platform-owned policies are left untouched. The job only
+# talks to the kube-apiserver (`oc get pods` and `oc exec ... etcdctl` through
+# the API, using the in-cluster service IP, so no DNS). OVN-Kubernetes
+# evaluates egress policy after service DNAT, so the allowed port is the
+# kube-apiserver endpoint port 6443, not the service port 443.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: etcd-defrag-allow-apiserver-egress
+  namespace: openshift-etcd
+spec:
+  podSelector:
+    matchLabels:
+      app: etcd-defrag
+  policyTypes:
+    - Egress
+  egress:
+    - ports:
+        - protocol: TCP
+          port: 6443
