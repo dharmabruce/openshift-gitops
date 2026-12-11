@@ -29,12 +29,6 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 1
-      # Remove finished Jobs after 2 days. A failed Job keeps KubeJobFailed
-      # firing until the Job object is deleted; after the 4.22 NetworkPolicy
-      # change, the Dec 4 and Dec 5 failures kept alerting every 12h for a
-      # week after the fix. Two days leaves time to read the pod log; a
-      # persistent fault still alerts, because each day's run fails anew.
-      ttlSecondsAfterFinished: 172800
       activeDeadlineSeconds: 600
       template:
         metadata:

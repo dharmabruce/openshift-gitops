@@ -26,9 +26,8 @@ operator's DefragController uses. On most runs it is a no-op; it only incurs the
 brief control-plane pause when there is genuine slack to reclaim. It clears a
 `NOSPACE` alarm afterward if defrag trips one.
 
-Finished Jobs are removed after two days (`ttlSecondsAfterFinished`), so a
-one-off failure raises `KubeJobFailed` for up to two days and then clears on
-its own; a failure that repeats raises it again with each day's run.
+A failed run raises `KubeJobFailed`, which clears only when the failed Job is
+deleted (`oc -n openshift-etcd delete job <name>`) after you have read its log.
 
 On OCP 4.22+ the namespace has a platform `default-deny` NetworkPolicy;
 `networkpolicy.yaml` adds the one egress allow (kube-apiserver, TCP 6443) the
