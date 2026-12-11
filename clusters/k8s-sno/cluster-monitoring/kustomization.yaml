@@ -8,3 +8,5 @@ resources:
   # SMTP auth password, sealed against this cluster's sealed-secrets key
   # (per-cluster by nature — see ADR-0012).
   - sealed-smtp-secret.yaml
+  # SNO-scaled replacement for HighOverallControlPlaneCPU.
+  - control-plane-cpu-alert.yaml

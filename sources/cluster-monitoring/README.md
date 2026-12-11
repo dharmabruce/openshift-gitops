@@ -15,6 +15,8 @@ Operator) in `openshift-monitoring`.
 Alerts are emailed to `sean@vaughan.cc` through Google Workspace Gmail SMTP
 (`smtp.gmail.com:587`, STARTTLS). `Default` and `Critical` receivers both
 email; `Watchdog` stays a no-op. Resolved notifications are enabled.
+`UpdateAvailable` and `ClusterNotUpgradeable` repeat weekly instead of every
+12h, since they stay true for as long as the cluster is updated by hand.
 
 ### Credential handling
 

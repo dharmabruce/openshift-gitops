@@ -19,12 +19,20 @@ leaves defrag to the admin. This CronJob is that admin, automated.
 
 ## Behaviour
 
-A weekly (Sun 03:00) CronJob that is **conditional**: it reads
+A daily (03:00) CronJob that is **conditional**: it reads
 `dbSize`/`dbSizeInUse` from `etcdctl endpoint status` and only defragments when
 the DB is `>100 MiB` **and** `>=45%` fragmented — the same thresholds the
 operator's DefragController uses. On most runs it is a no-op; it only incurs the
 brief control-plane pause when there is genuine slack to reclaim. It clears a
 `NOSPACE` alarm afterward if defrag trips one.
+
+Finished Jobs are removed after two days (`ttlSecondsAfterFinished`), so a
+one-off failure raises `KubeJobFailed` for up to two days and then clears on
+its own; a failure that repeats raises it again with each day's run.
+
+On OCP 4.22+ the namespace has a platform `default-deny` NetworkPolicy;
+`networkpolicy.yaml` adds the one egress allow (kube-apiserver, TCP 6443) the
+job needs.
 
 It reuses the etcd pod's own `etcdctl` container (certs and endpoints already
 wired), so there are no etcd client certificates to mount or rotate. RBAC is a

@@ -1,0 +1,49 @@
+# Single-node replacement for the platform HighOverallControlPlaneCPU alert.
+#
+# Since the 4.20 -> 4.22 upgrade (2026-12-02) the platform rule on this SNO is
+#   sum(rate(container_cpu_usage_seconds_total{image!="",namespace=~"openshift-.*"}[4m])) / 8 * 100 > 60
+# i.e. all openshift-* pods (monitoring, CNV, GitOps, OLM, ...) measured against
+# a fixed 8 CPUs. On a single node there is no separate control plane: these
+# pods share the host with everything else, and the rule flapped between
+# firing and resolved roughly every half hour (~430 mails in 8 days; it fired
+# once in the four months before the upgrade).
+#
+# This keeps the signal but scales it to the node's actual allocatable CPU and
+# requires 30 minutes of sustained load before firing, then drops the
+# platform copy. If the node really has 8 allocatable CPUs the threshold is
+# unchanged and only the 30m hold quiets the flapping; in that case the load
+# itself is the thing to fix.
+apiVersion: monitoring.openshift.io/v1
+kind: AlertingRule
+metadata:
+  name: sno-control-plane-cpu
+  namespace: openshift-monitoring
+spec:
+  groups:
+    - name: sno-control-plane-cpu
+      rules:
+        - alert: SNOHighPlatformCPU
+          expr: |
+            sum(rate(container_cpu_usage_seconds_total{image!="",namespace=~"openshift-.*"}[5m]))
+              / sum(kube_node_status_allocatable{resource="cpu"}) * 100 > 60
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: Platform (openshift-*) pods have used more than 60% of the node's allocatable CPU for 30 minutes.
+            description: >-
+              Replaces HighOverallControlPlaneCPU on this single-node cluster
+              (see clusters/k8s-sno/cluster-monitoring/control-plane-cpu-alert.yaml).
+              Find the busiest namespaces with
+              topk(10, sum by (namespace) (rate(container_cpu_usage_seconds_total{image!="",namespace=~"openshift-.*"}[30m]))).
+---
+apiVersion: monitoring.openshift.io/v1
+kind: AlertRelabelConfig
+metadata:
+  name: drop-high-overall-control-plane-cpu
+  namespace: openshift-monitoring
+spec:
+  configs:
+    - sourceLabels: [alertname]
+      regex: HighOverallControlPlaneCPU
+      action: Drop
