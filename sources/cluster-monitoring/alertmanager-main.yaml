@@ -60,3 +60,14 @@ stringData:
         - matchers:
             - severity = critical
           receiver: Critical
+        # Standing "you could update" nags. UpdateAvailable fires whenever the
+        # channel has a newer z-stream and ClusterNotUpgradeable whenever an
+        # operator caps the next minor; both stay true for weeks on a cluster
+        # that is updated by hand, so the 12h default turned them into two
+        # mails a day. Keep the reminder, but weekly. Matched by alertname
+        # (not severity = info) so info-severity Insights CVE alerts still
+        # arrive on the normal schedule.
+        - matchers:
+            - alertname =~ "UpdateAvailable|ClusterNotUpgradeable"
+          receiver: Default
+          repeat_interval: 168h
