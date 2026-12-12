@@ -19,7 +19,7 @@ leaves defrag to the admin. This CronJob is that admin, automated.
 
 ## Behaviour
 
-A daily (03:00) CronJob that is **conditional**: it reads
+A CronJob, run every 6 hours, that is **conditional**: it reads
 `dbSize`/`dbSizeInUse` from `etcdctl endpoint status` and only defragments when
 the DB is `>100 MiB` **and** `>=45%` fragmented — the same thresholds the
 operator's DefragController uses. On most runs it is a no-op; it only incurs the

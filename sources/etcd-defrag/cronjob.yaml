@@ -18,11 +18,12 @@ metadata:
   labels:
     app: etcd-defrag
 spec:
-  # Daily, 03:00 (cluster-local). etcd re-fragments past the alert threshold in
-  # ~2 days under normal OLM/CSV churn, so weekly left the alert firing for days
-  # between sweeps. The conditional check makes daily cheap: it is a no-op on
-  # runs where the DB is not actually fragmented.
-  schedule: "0 3 * * *"
+  # Every 6 hours (00:00, 06:00, 12:00, 18:00 cluster time). A burst of OLM/CSV
+  # churn, such as a z-stream upgrade, can push etcd past the alert's 50% within
+  # hours, and a daily sweep left etcdDatabaseHighFragmentationRatio firing for
+  # most of a day. The conditional check keeps this cheap: runs where the DB is
+  # not >=45% fragmented exit without defragging.
+  schedule: "0 */6 * * *"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 3
