@@ -1,0 +1,40 @@
+# Argo CD credential template for every repo under https://github.com/dharmabruce
+# (openshift-gitops, dharmabruce.com, lens-spark-site). Argo matches repo URLs
+# by prefix, so one secret covers all three and any repo added later. See
+# ADR-0018.
+#
+# PLACEHOLDER: encryptedData below must be replaced with real kubeseal output
+# before merge. Seal against this cluster's controller (per-cluster by nature):
+#
+#   oc create secret generic repo-creds-github-dharmabruce \
+#     -n openshift-gitops --dry-run=client -o yaml \
+#     --from-literal=type=git \
+#     --from-literal=url=https://github.com/dharmabruce \
+#     --from-literal=username=dharmabruce \
+#     --from-literal=password="$GITHUB_PAT" \
+#   | oc label --local -f - argocd.argoproj.io/secret-type=repo-creds -o yaml \
+#   | kubeseal -o yaml --controller-namespace sealed-secrets \
+#       --controller-name sealed-secrets \
+#   > clusters/k8s-sno/app-of-apps/repo-creds-github-dharmabruce-sealed.yaml
+#
+# Lives in the app-of-apps overlay, beside the cluster secret, so the same
+# `oc apply -k clusters/k8s-sno/app-of-apps/` that bootstraps the flywheel also
+# hands Argo CD the credential it needs to read a private repo (ADR-0005).
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: repo-creds-github-dharmabruce
+  namespace: openshift-gitops
+spec:
+  encryptedData:
+    password: REPLACE_WITH_KUBESEAL_OUTPUT
+    type: REPLACE_WITH_KUBESEAL_OUTPUT
+    url: REPLACE_WITH_KUBESEAL_OUTPUT
+    username: REPLACE_WITH_KUBESEAL_OUTPUT
+  template:
+    metadata:
+      name: repo-creds-github-dharmabruce
+      namespace: openshift-gitops
+      labels:
+        argocd.argoproj.io/secret-type: repo-creds
+    type: Opaque
